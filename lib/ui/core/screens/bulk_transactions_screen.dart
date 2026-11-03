@@ -809,17 +809,12 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
                   );
             } else if (selection is AccountModelOption) {
               final AccountModel account = selection.account;
+              // Only update the name controller, not the selectedAccount state
+              // The account dropdown manages its own state independently
               _nameController.text = account.name;
-              final matchingAccounts = _accountRepository.accounts.where(
-                (a) => a.id == account.id,
-              );
-              if (matchingAccounts.isNotEmpty) {
-                _selectedAccount = matchingAccounts.first;
-              } else {
-                _selectedAccount = account;
-              }
+              // Do NOT update _selectedAccount here to avoid triggering full form rebuild
+              // which would overwrite/cause issues with the account dropdown field above
             }
-            setState(() {});
           },
           fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
             if (_nameController.text != controller.text &&
