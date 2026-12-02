@@ -1,4 +1,5 @@
 import 'package:datetime_picker_formfield/datetime_picker_formfield.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:home_management_app/ui/core/custom/formatters/localized_number_input_formatter.dart';
@@ -11,10 +12,14 @@ import 'package:home_management_app/domain/models/transaction.dart';
 import 'package:home_management_app/domain/models/transaction_suggestion_option.dart';
 import 'package:home_management_app/data/models/voice_transaction_draft.dart';
 import 'package:home_management_app/data/models/document_transaction_draft.dart';
+import 'package:home_management_app/data/models/pending_transaction.dart';
 import 'package:home_management_app/data/services/error_notifier_service.dart';
-import 'package:home_management_app/data/services/transaction.service.dart';
+import 'package:home_management_app/data/services/platform/platform_context.dart';
+import 'package:home_management_app/data/services/transaction_csv.dart';
+import 'package:home_management_app/data/services/user-settings-service.dart';
 import 'package:home_management_app/data/repositories/account.repository.dart';
 import 'package:home_management_app/data/repositories/category.repository.dart';
+import 'package:home_management_app/data/repositories/pending_transaction_repository.dart';
 import 'package:home_management_app/data/repositories/transaction.repository.dart';
 import 'package:home_management_app/ui/features/accounts/views/widgets/voice_dictation_button.dart';
 import 'package:home_management_app/ui/features/accounts/views/widgets/document_scan_button.dart';
@@ -27,14 +32,18 @@ class BulkTransactionsScreen extends StatefulWidget {
   final AccountRepository? accountRepository;
   final CategoryRepository? categoryRepository;
   final TransactionRepository? transactionRepository;
-  final TransactionService? transactionService;
+  final PendingTransactionRepository? pendingTransactionRepository;
+  final PlatformContext? platform;
+  final UserSettingsService? userSettingsService;
 
   const BulkTransactionsScreen({
     super.key,
     this.accountRepository,
     this.categoryRepository,
     this.transactionRepository,
-    this.transactionService,
+    this.pendingTransactionRepository,
+    this.platform,
+    this.userSettingsService,
   });
 
   @override
@@ -45,9 +54,12 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
   late final AccountRepository _accountRepository;
   late final CategoryRepository _categoryRepository;
   late final TransactionRepository _transactionRepository;
-  late final TransactionService _transactionService;
+  late final PendingTransactionRepository _pendingRepository;
+  late final PlatformContext _platform;
 
-  final List<TransactionModel> _pendingTransactions = [];
+  // Persisted by the repository, so the queue survives leaving the screen.
+  List<PendingTransaction> get _pendingTransactions =>
+      _pendingRepository.pending;
 
   // Form state
   final TextEditingController _nameController = TextEditingController();
@@ -73,8 +85,11 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
         widget.categoryRepository ?? GetIt.I<CategoryRepository>();
     _transactionRepository =
         widget.transactionRepository ?? GetIt.I<TransactionRepository>();
-    _transactionService =
-        widget.transactionService ?? GetIt.I<TransactionService>();
+    _pendingRepository = widget.pendingTransactionRepository ??
+        GetIt.I<PendingTransactionRepository>();
+    _platform = widget.platform ?? GetIt.I<PlatformContext>();
+    _pendingRepository.addListener(_onPendingChanged);
+    _loadQueue();
 
     final accounts = _accountRepository.accounts;
     if (accounts.isNotEmpty) _selectedAccount = accounts.first;
@@ -192,8 +207,34 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
     });
   }
 
+  void _onPendingChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _loadQueue() async {
+    try {
+      await _pendingRepository.load();
+    } catch (_) {
+      if (!mounted) return;
+      setState(
+        () => _errorMessage = AppLocalizations.of(context)!.failedToLoadQueue,
+      );
+    }
+  }
+
+  /// Runs a queue change and shows its failure in the error banner, since
+  /// a storage error would otherwise leave the queue looking unchanged.
+  Future<void> _changeQueue(Future Function() change) async {
+    try {
+      await change();
+    } catch (e) {
+      if (mounted) setState(() => _errorMessage = e.toString());
+    }
+  }
+
   @override
   void dispose() {
+    _pendingRepository.removeListener(_onPendingChanged);
     _nameController.dispose();
     _priceController.dispose();
     _nameFocusNode.dispose();
@@ -228,10 +269,8 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
       return;
     }
 
-    setState(() {
-      _errorMessage = null;
-      _successMessage = null;
-      _pendingTransactions.add(
+    _changeQueue(
+      () => _pendingRepository.add(
         TransactionModel(
           0,
           _selectedAccount!.id,
@@ -242,7 +281,11 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
           _selectedType,
           categoryName: _selectedCategory!.name,
         ),
-      );
+      ),
+    );
+    setState(() {
+      _errorMessage = null;
+      _successMessage = null;
       _nameController.clear();
       _priceController.clear();
       _selectedDate = DateTime.now();
@@ -250,14 +293,99 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
   }
 
   void _removeFromQueue(int index) {
-    setState(() => _pendingTransactions.removeAt(index));
+    final localId = _pendingTransactions[index].localId;
+    _changeQueue(() => _pendingRepository.remove(localId));
+  }
+
+  Future<void> _confirmClearQueue() async {
+    final localizations = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(localizations.clearQueueConfirmation),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(localizations.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(localizations.clearQueue),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await _changeQueue(_pendingRepository.clear);
+  }
+
+  /// The backend import splits rows on the user's CSV delimiter, so exports
+  /// use it too; falls back to the codec default if it can't be fetched.
+  Future<String> _csvDelimiter() async {
+    try {
+      final service = widget.userSettingsService ??
+          GetIt.I<UserSettingsService>();
+      final delimiter = (await service.fetchUserSettings()).csvDelimiter;
+      if (delimiter.isNotEmpty) return delimiter;
+    } catch (_) {}
+    return TransactionCsv.defaultDelimiter;
+  }
+
+  Future<void> _exportQueue() async {
+    final localizations = AppLocalizations.of(context)!;
+    try {
+      final csv = await _pendingRepository.exportCsv(
+        delimiter: await _csvDelimiter(),
+      );
+      await _platform.saveFile('pending_transactions', 'csv', csv);
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = null;
+        _successMessage = localizations.queueExported;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = localizations.failedToExportQueue);
+    }
+  }
+
+  Future<void> _importQueue() async {
+    final localizations = AppLocalizations.of(context)!;
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['csv'],
+    );
+    if (result == null) return;
+
+    try {
+      final content = await result.files.first.xFile.readAsString();
+      final imported = await _pendingRepository.importCsv(
+        content,
+        categories: _categoryRepository.categories,
+        delimiter: await _csvDelimiter(),
+      );
+      if (!mounted) return;
+      setState(() {
+        _successMessage = imported.transactions.isEmpty
+            ? null
+            : localizations.queueImported(imported.transactions.length);
+        _errorMessage = imported.hasErrors
+            ? localizations.queueImportRowsSkipped(
+                imported.errors.length,
+                imported.errors.join('; '),
+              )
+            : null;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _errorMessage = e.toString());
+    }
   }
 
   Future<void> _editQueuedTransaction(int index) async {
     final localizations = AppLocalizations.of(context)!;
     final accounts = _accountRepository.accounts;
     final categories = _categoryRepository.getActiveCategories();
-    final transaction = _pendingTransactions[index];
+    final pending = _pendingTransactions[index];
+    final transaction = pending.transaction;
     final locale = Localizations.localeOf(context).toString();
 
     final nameController = TextEditingController(text: transaction.name);
@@ -470,18 +598,23 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
                     setState(() {
                       _errorMessage = null;
                       _successMessage = null;
-                      _pendingTransactions[index] = TransactionModel(
-                        transaction.id,
-                        selectedAccount!.id,
-                        selectedCategory!.id,
-                        name,
-                        price,
-                        selectedDate,
-                        selectedType,
-                        categoryName: selectedCategory!.name,
-                        tags: List.from(transaction.tags),
-                      );
                     });
+                    _changeQueue(
+                      () => _pendingRepository.update(
+                        pending.localId,
+                        TransactionModel(
+                          transaction.id,
+                          selectedAccount!.id,
+                          selectedCategory!.id,
+                          name,
+                          price,
+                          selectedDate,
+                          selectedType,
+                          categoryName: selectedCategory!.name,
+                          tags: List.from(transaction.tags),
+                        ),
+                      ),
+                    );
                     Navigator.of(dialogContext).pop();
                   },
                   child: Text(localizations.save),
@@ -514,15 +647,16 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
     });
 
     try {
-      final updatedAccounts = await _transactionService.bulkAdd(
-        List.from(_pendingTransactions),
-      );
-      _accountRepository.setBalances(updatedAccounts);
+      final result = await _pendingRepository.commit();
       setState(() {
-        _successMessage = localizations.transactionsSubmittedSuccessfully(
-          _pendingTransactions.length.toString(),
-        );
-        _pendingTransactions.clear();
+        _successMessage = result.committed == 0
+            ? null
+            : localizations.transactionsSubmittedSuccessfully(
+                result.committed.toString(),
+              );
+        _errorMessage = result.skipped.isEmpty
+            ? null
+            : localizations.queuedTransactionsSkipped(result.skipped.length);
       });
     } catch (e) {
       setState(
@@ -531,7 +665,7 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
         ),
       );
     } finally {
-      setState(() => _isSubmitting = false);
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -567,7 +701,19 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
             IconButton(
               icon: const Icon(Icons.delete_sweep_outlined),
               tooltip: localizations.clearQueue,
-              onPressed: () => setState(() => _pendingTransactions.clear()),
+              onPressed: _confirmClearQueue,
+            ),
+          if (_platform.isDownloadEnabled() && _pendingTransactions.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.download_outlined),
+              tooltip: localizations.exportQueueCsv,
+              onPressed: _exportQueue,
+            ),
+          if (_platform.isUploadEnabled())
+            IconButton(
+              icon: const Icon(Icons.upload_file_outlined),
+              tooltip: localizations.importQueueCsv,
+              onPressed: _importQueue,
             ),
         ],
       ),
@@ -961,12 +1107,19 @@ class _BulkTransactionsScreenState extends State<BulkTransactionsScreen> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            localizations.queueSavedOnDevice,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
         ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: _pendingTransactions.length,
           itemBuilder: (context, index) {
-            final t = _pendingTransactions[index];
+            final t = _pendingTransactions[index].transaction;
             final account = _accountRepository.accounts.firstWhere(
               (a) => a.id == t.accountId,
               orElse: () => AccountModel.empty(0),

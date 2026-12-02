@@ -303,5 +303,15 @@
   "savingsRateTotalIncome": "Ingresos",
   "savingsRateTotalExpense": "Gastos",
   "savingsRateTotalSaved": "Ahorrado",
-  "noSavingsRateDataAvailable": "No hay datos de tasa de ahorro"
+  "noSavingsRateDataAvailable": "No hay datos de tasa de ahorro",
+  "exportQueueCsv": "Exportar cola a CSV",
+  "importQueueCsv": "Importar CSV a la cola",
+  "queueExported": "Cola exportada",
+  "failedToExportQueue": "No se pudo exportar la cola",
+  "queueImported": "{count} transacción(es) agregada(s) a la cola",
+  "queueImportRowsSkipped": "{count} fila(s) no se pudieron leer: {details}",
+  "clearQueueConfirmation": "¿Eliminar todas las transacciones en cola? Esta acción no se puede deshacer.",
+  "queuedTransactionsSkipped": "{count} transacción(es) en cola están incompletas y no se enviaron",
+  "queueSavedOnDevice": "Las transacciones en cola se guardan en este dispositivo hasta que las envíes.",
+  "failedToLoadQueue": "No se pudo cargar la cola guardada"
 }

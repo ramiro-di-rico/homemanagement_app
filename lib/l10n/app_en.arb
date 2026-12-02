@@ -470,5 +470,39 @@
   "savingsRateTotalIncome": "Income",
   "savingsRateTotalExpense": "Expense",
   "savingsRateTotalSaved": "Saved",
-  "noSavingsRateDataAvailable": "No savings rate data available"
+  "noSavingsRateDataAvailable": "No savings rate data available",
+  "exportQueueCsv": "Export queue as CSV",
+  "importQueueCsv": "Import CSV into queue",
+  "queueExported": "Queue exported",
+  "failedToExportQueue": "Failed to export the queue",
+  "queueImported": "{count} transaction(s) added to the queue",
+  "@queueImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueImportRowsSkipped": "{count} row(s) could not be read: {details}",
+  "@queueImportRowsSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "clearQueueConfirmation": "Remove all queued transactions? This cannot be undone.",
+  "queuedTransactionsSkipped": "{count} queued transaction(s) are incomplete and were not submitted",
+  "@queuedTransactionsSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueSavedOnDevice": "Queued transactions are saved on this device until you submit them.",
+  "failedToLoadQueue": "Could not load the saved queue"
 }

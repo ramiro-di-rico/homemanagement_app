@@ -18,6 +18,7 @@ class AuthenticationService {
   final NotifierService _notifierService;
   bool _isBiometricEnabled = false;
   late LoggerWrapper? _logger;
+  final List<void Function()> _logoutListeners = [];
   UserModel? user;
 
   AuthenticationService(this._cryptographyService, this._userRepository, this._platformContext, this._notifierService, LoggerWrapper? logger) {
@@ -166,7 +167,20 @@ class AuthenticationService {
     return result;
   }
 
+  /// [listener] runs at the start of [logout], while [user] is still set, so
+  /// it can clean up data that belongs to the user signing out.
+  void addLogoutListener(void Function() listener) {
+    _logoutListeners.add(listener);
+  }
+
   void logout() {
+    for (final listener in _logoutListeners) {
+      try {
+        listener();
+      } catch (e) {
+        _logger?.e('Error in logout listener: $e');
+      }
+    }
     this.user = null;
     this._userRepository.clear();
   }

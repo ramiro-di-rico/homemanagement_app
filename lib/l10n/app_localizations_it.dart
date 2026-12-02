@@ -923,4 +923,42 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noSavingsRateDataAvailable => 'No savings rate data available';
+
+  @override
+  String get exportQueueCsv => 'Esporta coda in CSV';
+
+  @override
+  String get importQueueCsv => 'Importa CSV nella coda';
+
+  @override
+  String get queueExported => 'Coda esportata';
+
+  @override
+  String get failedToExportQueue => 'Impossibile esportare la coda';
+
+  @override
+  String queueImported(int count) {
+    return '$count transazione/i aggiunta/e alla coda';
+  }
+
+  @override
+  String queueImportRowsSkipped(int count, String details) {
+    return '$count riga/e non leggibile/i: $details';
+  }
+
+  @override
+  String get clearQueueConfirmation =>
+      'Rimuovere tutte le transazioni in coda? L\'operazione non può essere annullata.';
+
+  @override
+  String queuedTransactionsSkipped(int count) {
+    return '$count transazione/i in coda incompleta/e, non inviata/e';
+  }
+
+  @override
+  String get queueSavedOnDevice =>
+      'Le transazioni in coda vengono salvate su questo dispositivo finché non le invii.';
+
+  @override
+  String get failedToLoadQueue => 'Impossibile caricare la coda salvata';
 }

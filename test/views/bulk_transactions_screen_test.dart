@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home_management_app/data/repositories/account.repository.dart';
 import 'package:home_management_app/data/repositories/category.repository.dart';
+import 'package:home_management_app/data/repositories/pending_transaction_repository.dart';
 import 'package:home_management_app/data/repositories/transaction.repository.dart';
+import 'package:home_management_app/data/services/error_notifier_service.dart';
+import 'package:home_management_app/data/services/platform/platform_context.dart';
 import 'package:home_management_app/data/services/transaction.service.dart';
 import 'package:home_management_app/domain/models/account.dart';
 import 'package:home_management_app/domain/models/category.dart';
@@ -48,6 +51,9 @@ class FakeAccountRepository extends ChangeNotifier implements AccountRepository 
   Future load() async {}
 
   @override
+  setBalances(List<AccountModel> targetAccounts) {}
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -62,6 +68,27 @@ class FakeTransactionService implements TransactionService {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class MemoryPendingStore implements PendingTransactionStore {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String user) async => values[user];
+
+  @override
+  Future<void> write(String user, String value) async => values[user] = value;
+
+  @override
+  Future<void> remove(String user) async => values.remove(user);
+}
+
+class FakePlatform extends Fake implements PlatformContext {
+  @override
+  bool isDownloadEnabled() => true;
+
+  @override
+  bool isUploadEnabled() => true;
 }
 
 void main() {
@@ -129,21 +156,39 @@ void main() {
     ),
   ];
 
+  late MemoryPendingStore pendingStore;
+  late FakeTransactionService transactionService;
+
+  setUp(() {
+    pendingStore = MemoryPendingStore();
+    transactionService = FakeTransactionService();
+  });
+
   Widget createWidget({
     List<TransactionModel>? suggestions,
     List<AccountModel>? accounts,
     List<CategoryModel>? categories,
   }) {
+    final accountRepository =
+        FakeAccountRepository(accounts ?? [testAccount, otherAccount, cashAccount]);
     return MaterialApp(
       theme: ThemeData(splashFactory: NoSplash.splashFactory),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
       home: BulkTransactionsScreen(
-        accountRepository: FakeAccountRepository(accounts ?? [testAccount, otherAccount, cashAccount]),
+        accountRepository: accountRepository,
         categoryRepository: FakeCategoryRepository(categories ?? testCategories),
         transactionRepository: FakeTransactionRepository(suggestionsToReturn: suggestions ?? testSuggestions),
-        transactionService: FakeTransactionService(),
+        // A new repository over the same store, like a fresh app start.
+        pendingTransactionRepository: PendingTransactionRepository(
+          transactionService: transactionService,
+          accountRepository: accountRepository,
+          notifierService: NotifierService(),
+          currentUser: () => 'tester',
+          store: pendingStore,
+        ),
+        platform: FakePlatform(),
       ),
     );
   }
@@ -298,5 +343,78 @@ void main() {
 
     expect(find.text('Queued (1)'), findsOneWidget);
     expect(find.text('Supermarket Groceries'), findsOneWidget);
+  });
+
+  Future<void> queueSupermarketGroceries(WidgetTester tester) async {
+    final descriptionField = find.widgetWithText(TextField, 'Description');
+    await tester.tap(descriptionField);
+    await tester.pump();
+    await tester.enterText(descriptionField, 'super');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Supermarket Groceries'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add to queue'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('queued transactions survive reopening the screen',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    await tester.pumpWidget(createWidget());
+    await tester.pumpAndSettle();
+    await queueSupermarketGroceries(tester);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(createWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Queued (1)'), findsOneWidget);
+  });
+
+  testWidgets('submit all commits the queue and empties it',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    await tester.pumpWidget(createWidget());
+    await tester.pumpAndSettle();
+    await queueSupermarketGroceries(tester);
+
+    await tester.tap(find.text('Submit all'));
+    await tester.pumpAndSettle();
+
+    expect(transactionService.bulkAddedTransactions?.single.name,
+        'Supermarket Groceries');
+    expect(find.text('Queued (1)'), findsNothing);
+    expect(pendingStore.values['tester'], '[]');
+  });
+
+  testWidgets('clearing the queue asks for confirmation',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    await tester.pumpWidget(createWidget());
+    await tester.pumpAndSettle();
+    await queueSupermarketGroceries(tester);
+
+    await tester.tap(find.byTooltip('Clear queue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Queued (1)'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear queue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(
+        of: find.byType(AlertDialog), matching: find.text('Clear queue')));
+    await tester.pumpAndSettle();
+    expect(find.text('Queued (1)'), findsNothing);
   });
 }

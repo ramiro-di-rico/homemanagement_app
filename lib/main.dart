@@ -22,6 +22,7 @@ import 'package:home_management_app/data/repositories/invite.repository.dart';
 import 'package:home_management_app/data/repositories/notification.repository.dart';
 import 'package:home_management_app/data/repositories/currency.repository.dart';
 import 'package:home_management_app/data/repositories/main_account.repository.dart';
+import 'package:home_management_app/data/repositories/pending_transaction_repository.dart';
 import 'package:home_management_app/data/repositories/reconciliation_repository.dart';
 import 'package:home_management_app/data/repositories/recurring_transaction_repository.dart';
 import 'package:home_management_app/data/repositories/reminder_repository.dart';
@@ -222,6 +223,19 @@ void registerSingletons(PlatformContext platformContext) {
       transactionRepository: transactionRepository,
       errorNotifierService: errorNotifierService);
 
+  var pendingTransactionRepository = PendingTransactionRepository(
+      transactionService: transactionService,
+      accountRepository: accountRepository,
+      notifierService: errorNotifierService,
+      // Altair returns the username on every sign-in, email only on some.
+      currentUser: () {
+        final user = authenticationService.user;
+        if (user == null) return null;
+        return user.username.isNotEmpty ? user.username : user.email;
+      });
+  authenticationService
+      .addLogoutListener(pendingTransactionRepository.discardForLogout);
+
   GetIt.instance.registerSingleton(platformContext);
   GetIt.instance.registerSingleton(userRepository);
   GetIt.instance.registerSingleton(accountRepository);
@@ -241,5 +255,6 @@ void registerSingletons(PlatformContext platformContext) {
   GetIt.instance.registerSingleton(reminderRepository);
   GetIt.instance.registerSingleton(mainAccountRepository);
   GetIt.instance.registerSingleton(reconciliationRepository);
+  GetIt.instance.registerSingleton(pendingTransactionRepository);
   GetIt.instance.registerSingleton(InviteLinkService());
 }

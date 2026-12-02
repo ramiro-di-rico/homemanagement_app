@@ -921,4 +921,42 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noSavingsRateDataAvailable => 'No savings rate data available';
+
+  @override
+  String get exportQueueCsv => 'Exportar fila para CSV';
+
+  @override
+  String get importQueueCsv => 'Importar CSV para a fila';
+
+  @override
+  String get queueExported => 'Fila exportada';
+
+  @override
+  String get failedToExportQueue => 'Não foi possível exportar a fila';
+
+  @override
+  String queueImported(int count) {
+    return '$count transação(ões) adicionada(s) à fila';
+  }
+
+  @override
+  String queueImportRowsSkipped(int count, String details) {
+    return '$count linha(s) não puderam ser lidas: $details';
+  }
+
+  @override
+  String get clearQueueConfirmation =>
+      'Remover todas as transações da fila? Esta ação não pode ser desfeita.';
+
+  @override
+  String queuedTransactionsSkipped(int count) {
+    return '$count transação(ões) da fila estão incompletas e não foram enviadas';
+  }
+
+  @override
+  String get queueSavedOnDevice =>
+      'As transações na fila ficam salvas neste dispositivo até você enviá-las.';
+
+  @override
+  String get failedToLoadQueue => 'Não foi possível carregar a fila salva';
 }

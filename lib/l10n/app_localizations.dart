@@ -1728,6 +1728,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No savings rate data available'**
   String get noSavingsRateDataAvailable;
+
+  /// No description provided for @exportQueueCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export queue as CSV'**
+  String get exportQueueCsv;
+
+  /// No description provided for @importQueueCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV into queue'**
+  String get importQueueCsv;
+
+  /// No description provided for @queueExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue exported'**
+  String get queueExported;
+
+  /// No description provided for @failedToExportQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to export the queue'**
+  String get failedToExportQueue;
+
+  /// No description provided for @queueImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transaction(s) added to the queue'**
+  String queueImported(int count);
+
+  /// No description provided for @queueImportRowsSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} row(s) could not be read: {details}'**
+  String queueImportRowsSkipped(int count, String details);
+
+  /// No description provided for @clearQueueConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all queued transactions? This cannot be undone.'**
+  String get clearQueueConfirmation;
+
+  /// No description provided for @queuedTransactionsSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} queued transaction(s) are incomplete and were not submitted'**
+  String queuedTransactionsSkipped(int count);
+
+  /// No description provided for @queueSavedOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued transactions are saved on this device until you submit them.'**
+  String get queueSavedOnDevice;
+
+  /// No description provided for @failedToLoadQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the saved queue'**
+  String get failedToLoadQueue;
 }
 
 class _AppLocalizationsDelegate

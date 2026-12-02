@@ -236,5 +236,15 @@
   "projectedNext3Months": "Prossimi 3 mesi",
   "monthlyAverage": "Media mensile",
   "basedOnLastMonths": "Basato sugli ultimi {count} mesi",
-  "lookbackMonths": "Mesi indietro"
+  "lookbackMonths": "Mesi indietro",
+  "exportQueueCsv": "Esporta coda in CSV",
+  "importQueueCsv": "Importa CSV nella coda",
+  "queueExported": "Coda esportata",
+  "failedToExportQueue": "Impossibile esportare la coda",
+  "queueImported": "{count} transazione/i aggiunta/e alla coda",
+  "queueImportRowsSkipped": "{count} riga/e non leggibile/i: {details}",
+  "clearQueueConfirmation": "Rimuovere tutte le transazioni in coda? L'operazione non può essere annullata.",
+  "queuedTransactionsSkipped": "{count} transazione/i in coda incompleta/e, non inviata/e",
+  "queueSavedOnDevice": "Le transazioni in coda vengono salvate su questo dispositivo finché non le invii.",
+  "failedToLoadQueue": "Impossibile caricare la coda salvata"
 }

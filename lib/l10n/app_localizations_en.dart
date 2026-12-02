@@ -918,4 +918,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSavingsRateDataAvailable => 'No savings rate data available';
+
+  @override
+  String get exportQueueCsv => 'Export queue as CSV';
+
+  @override
+  String get importQueueCsv => 'Import CSV into queue';
+
+  @override
+  String get queueExported => 'Queue exported';
+
+  @override
+  String get failedToExportQueue => 'Failed to export the queue';
+
+  @override
+  String queueImported(int count) {
+    return '$count transaction(s) added to the queue';
+  }
+
+  @override
+  String queueImportRowsSkipped(int count, String details) {
+    return '$count row(s) could not be read: $details';
+  }
+
+  @override
+  String get clearQueueConfirmation =>
+      'Remove all queued transactions? This cannot be undone.';
+
+  @override
+  String queuedTransactionsSkipped(int count) {
+    return '$count queued transaction(s) are incomplete and were not submitted';
+  }
+
+  @override
+  String get queueSavedOnDevice =>
+      'Queued transactions are saved on this device until you submit them.';
+
+  @override
+  String get failedToLoadQueue => 'Could not load the saved queue';
 }

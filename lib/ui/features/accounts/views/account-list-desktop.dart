@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:home_management_app/l10n/app_localizations.dart';
 import 'package:home_management_app/domain/models/account.dart';
 import 'package:home_management_app/data/services/transaction.service.dart';
+import 'package:home_management_app/data/services/transaction_csv.dart';
+import 'package:home_management_app/domain/models/transaction.dart';
 import 'package:home_management_app/data/services/platform/platform_context.dart';
 import 'package:home_management_app/data/repositories/account.repository.dart';
 import 'package:home_management_app/data/repositories/transaction.repository.dart';
@@ -391,13 +393,11 @@ class _AccountListDesktopViewState extends State<AccountListDesktopView>
   }
 
 
-  String buildCsvTemplate(int accountId) {
-    final header = 'Id;Name;Amount;Date;TransactionType;Category;;AccountId';
-    final today = DateTime.now();
-    final exampleDate = '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
-    final exampleRow = ';Example transaction;0.00;$exampleDate;Expense;Some Category;;$accountId';
-    return header + '\n' + exampleRow + '\n';
-  }
+  String buildCsvTemplate(int accountId) => TransactionCsv.encode([
+        TransactionModel(0, accountId, 0, 'Example transaction', 0,
+            DateTime.now(), TransactionType.Outcome,
+            categoryName: 'Some Category')
+      ]);
 
   Future<String> pickFile() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(

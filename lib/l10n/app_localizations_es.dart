@@ -925,6 +925,44 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noSavingsRateDataAvailable => 'No hay datos de tasa de ahorro';
+
+  @override
+  String get exportQueueCsv => 'Exportar cola a CSV';
+
+  @override
+  String get importQueueCsv => 'Importar CSV a la cola';
+
+  @override
+  String get queueExported => 'Cola exportada';
+
+  @override
+  String get failedToExportQueue => 'No se pudo exportar la cola';
+
+  @override
+  String queueImported(int count) {
+    return '$count transacción(es) agregada(s) a la cola';
+  }
+
+  @override
+  String queueImportRowsSkipped(int count, String details) {
+    return '$count fila(s) no se pudieron leer: $details';
+  }
+
+  @override
+  String get clearQueueConfirmation =>
+      '¿Eliminar todas las transacciones en cola? Esta acción no se puede deshacer.';
+
+  @override
+  String queuedTransactionsSkipped(int count) {
+    return '$count transacción(es) en cola están incompletas y no se enviaron';
+  }
+
+  @override
+  String get queueSavedOnDevice =>
+      'Las transacciones en cola se guardan en este dispositivo hasta que las envíes.';
+
+  @override
+  String get failedToLoadQueue => 'No se pudo cargar la cola guardada';
 }
 
 /// The translations for Spanish Castilian, as used in Argentina (`es_AR`).
@@ -1822,4 +1860,42 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get noSavingsRateDataAvailable => 'No hay datos de tasa de ahorro';
+
+  @override
+  String get exportQueueCsv => 'Exportar cola a CSV';
+
+  @override
+  String get importQueueCsv => 'Importar CSV a la cola';
+
+  @override
+  String get queueExported => 'Cola exportada';
+
+  @override
+  String get failedToExportQueue => 'No se pudo exportar la cola';
+
+  @override
+  String queueImported(int count) {
+    return '$count transacción(es) agregada(s) a la cola';
+  }
+
+  @override
+  String queueImportRowsSkipped(int count, String details) {
+    return '$count fila(s) no se pudieron leer: $details';
+  }
+
+  @override
+  String get clearQueueConfirmation =>
+      '¿Eliminar todas las transacciones en cola? Esta acción no se puede deshacer.';
+
+  @override
+  String queuedTransactionsSkipped(int count) {
+    return '$count transacción(es) en cola están incompletas y no se enviaron';
+  }
+
+  @override
+  String get queueSavedOnDevice =>
+      'Las transacciones en cola se guardan en este dispositivo hasta que las envíes.';
+
+  @override
+  String get failedToLoadQueue => 'No se pudo cargar la cola guardada';
 }

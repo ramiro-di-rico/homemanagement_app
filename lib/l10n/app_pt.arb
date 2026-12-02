@@ -233,5 +233,15 @@
   "projectedNext3Months": "Próximos 3 meses",
   "monthlyAverage": "Média mensal",
   "basedOnLastMonths": "Baseado nos últimos {count} meses",
-  "lookbackMonths": "Meses retroativos"
+  "lookbackMonths": "Meses retroativos",
+  "exportQueueCsv": "Exportar fila para CSV",
+  "importQueueCsv": "Importar CSV para a fila",
+  "queueExported": "Fila exportada",
+  "failedToExportQueue": "Não foi possível exportar a fila",
+  "queueImported": "{count} transação(ões) adicionada(s) à fila",
+  "queueImportRowsSkipped": "{count} linha(s) não puderam ser lidas: {details}",
+  "clearQueueConfirmation": "Remover todas as transações da fila? Esta ação não pode ser desfeita.",
+  "queuedTransactionsSkipped": "{count} transação(ões) da fila estão incompletas e não foram enviadas",
+  "queueSavedOnDevice": "As transações na fila ficam salvas neste dispositivo até você enviá-las.",
+  "failedToLoadQueue": "Não foi possível carregar a fila salva"
 }
