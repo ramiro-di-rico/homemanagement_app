@@ -961,4 +961,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get failedToLoadQueue => 'Impossibile caricare la coda salvata';
+
+  @override
+  String get autoCreateCounterpartTransaction =>
+      'Crea Automaticamente Transazione Controparte';
+
+  @override
+  String get autoCreateCounterpartTransactionDescription =>
+      'Crea una transazione quando il nome corrisponde al nome di un conto';
 }

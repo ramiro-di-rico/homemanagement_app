@@ -504,5 +504,13 @@
     }
   },
   "queueSavedOnDevice": "Queued transactions are saved on this device until you submit them.",
-  "failedToLoadQueue": "Could not load the saved queue"
+  "failedToLoadQueue": "Could not load the saved queue",
+  "autoCreateCounterpartTransaction": "Auto-create Counterpart Transaction",
+  "@autoCreateCounterpartTransaction": {
+    "description": "Label for Auto-create Counterpart Transaction setting"
+  },
+  "autoCreateCounterpartTransactionDescription": "Create a transaction when the name matches an account name",
+  "@autoCreateCounterpartTransactionDescription": {
+    "description": "Description for Auto-create Counterpart Transaction setting"
+  }
 }

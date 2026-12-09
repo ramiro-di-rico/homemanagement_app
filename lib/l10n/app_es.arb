@@ -313,5 +313,7 @@
   "clearQueueConfirmation": "¿Eliminar todas las transacciones en cola? Esta acción no se puede deshacer.",
   "queuedTransactionsSkipped": "{count} transacción(es) en cola están incompletas y no se enviaron",
   "queueSavedOnDevice": "Las transacciones en cola se guardan en este dispositivo hasta que las envíes.",
-  "failedToLoadQueue": "No se pudo cargar la cola guardada"
+  "failedToLoadQueue": "No se pudo cargar la cola guardada",
+  "autoCreateCounterpartTransaction": "Crear Transacción Contraparte Automáticamente",
+  "autoCreateCounterpartTransactionDescription": "Crea una transacción cuando el nombre coincide con el nombre de una cuenta"
 }

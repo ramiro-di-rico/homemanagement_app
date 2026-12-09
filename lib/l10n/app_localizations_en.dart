@@ -956,4 +956,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failedToLoadQueue => 'Could not load the saved queue';
+
+  @override
+  String get autoCreateCounterpartTransaction =>
+      'Auto-create Counterpart Transaction';
+
+  @override
+  String get autoCreateCounterpartTransactionDescription =>
+      'Create a transaction when the name matches an account name';
 }

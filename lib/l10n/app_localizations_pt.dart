@@ -959,4 +959,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get failedToLoadQueue => 'Não foi possível carregar a fila salva';
+
+  @override
+  String get autoCreateCounterpartTransaction =>
+      'Criar Transação Contraparte Automaticamente';
+
+  @override
+  String get autoCreateCounterpartTransactionDescription =>
+      'Cria uma transação quando o nome corresponde ao nome de uma conta';
 }

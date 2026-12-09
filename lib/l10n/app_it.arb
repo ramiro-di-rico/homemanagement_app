@@ -246,5 +246,7 @@
   "clearQueueConfirmation": "Rimuovere tutte le transazioni in coda? L'operazione non può essere annullata.",
   "queuedTransactionsSkipped": "{count} transazione/i in coda incompleta/e, non inviata/e",
   "queueSavedOnDevice": "Le transazioni in coda vengono salvate su questo dispositivo finché non le invii.",
-  "failedToLoadQueue": "Impossibile caricare la coda salvata"
+  "failedToLoadQueue": "Impossibile caricare la coda salvata",
+  "autoCreateCounterpartTransaction": "Crea Automaticamente Transazione Controparte",
+  "autoCreateCounterpartTransactionDescription": "Crea una transazione quando il nome corrisponde al nome di un conto"
 }

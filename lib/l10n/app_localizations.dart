@@ -1788,6 +1788,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the saved queue'**
   String get failedToLoadQueue;
+
+  /// Label for Auto-create Counterpart Transaction setting
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-create Counterpart Transaction'**
+  String get autoCreateCounterpartTransaction;
+
+  /// Description for Auto-create Counterpart Transaction setting
+  ///
+  /// In en, this message translates to:
+  /// **'Create a transaction when the name matches an account name'**
+  String get autoCreateCounterpartTransactionDescription;
 }
 
 class _AppLocalizationsDelegate

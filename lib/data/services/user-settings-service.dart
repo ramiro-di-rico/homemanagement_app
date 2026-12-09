@@ -43,5 +43,6 @@ class UserSettingsService {
     'csvDelimiter': userSettings.csvDelimiter,
     'currency': userSettings.currency,
     'backupFrequency': userSettings.backupFrequency.value,
+    'autoCreateCounterpartTransaction': userSettings.autoCreateCounterpartTransaction,
   };
 }

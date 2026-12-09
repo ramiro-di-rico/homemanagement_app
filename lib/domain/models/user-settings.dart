@@ -30,20 +30,34 @@ class UserSettings {
   String csvDelimiter;
   String currency;
   BackupFrequency backupFrequency;
+  bool autoCreateCounterpartTransaction;
 
-  UserSettings(this.csvDelimiter, this.currency, this.backupFrequency);
+  UserSettings(
+    this.csvDelimiter,
+    this.currency,
+    this.backupFrequency, {
+    this.autoCreateCounterpartTransaction = false,
+  });
 
   factory UserSettings.fromJson(Map<String, dynamic> json) {
     var csvDelimiter = json['csvDelimiter'] ?? '';
     var currency = json['currency'] ?? '';
     var backupFrequency = backupFrequencyFromJson(json['backupFrequency']);
+    var autoCreateCounterpartTransaction =
+        json['autoCreateCounterpartTransaction'] == true;
 
-    return UserSettings(csvDelimiter, currency, backupFrequency);
+    return UserSettings(
+      csvDelimiter,
+      currency,
+      backupFrequency,
+      autoCreateCounterpartTransaction: autoCreateCounterpartTransaction,
+    );
   }
 
   Map toJson() => {
     'csvDelimiter': csvDelimiter,
     'currency': currency,
     'backupFrequency': backupFrequency.value,
+    'autoCreateCounterpartTransaction': autoCreateCounterpartTransaction,
   };
 }

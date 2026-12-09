@@ -963,6 +963,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get failedToLoadQueue => 'No se pudo cargar la cola guardada';
+
+  @override
+  String get autoCreateCounterpartTransaction =>
+      'Crear Transacción Contraparte Automáticamente';
+
+  @override
+  String get autoCreateCounterpartTransactionDescription =>
+      'Crea una transacción cuando el nombre coincide con el nombre de una cuenta';
 }
 
 /// The translations for Spanish Castilian, as used in Argentina (`es_AR`).
@@ -1898,4 +1906,12 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get failedToLoadQueue => 'No se pudo cargar la cola guardada';
+
+  @override
+  String get autoCreateCounterpartTransaction =>
+      'Crear Transacción Contraparte Automáticamente';
+
+  @override
+  String get autoCreateCounterpartTransactionDescription =>
+      'Crea una transacción cuando el nombre coincide con el nombre de una cuenta';
 }

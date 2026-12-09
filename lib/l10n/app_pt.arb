@@ -243,5 +243,7 @@
   "clearQueueConfirmation": "Remover todas as transações da fila? Esta ação não pode ser desfeita.",
   "queuedTransactionsSkipped": "{count} transação(ões) da fila estão incompletas e não foram enviadas",
   "queueSavedOnDevice": "As transações na fila ficam salvas neste dispositivo até você enviá-las.",
-  "failedToLoadQueue": "Não foi possível carregar a fila salva"
+  "failedToLoadQueue": "Não foi possível carregar a fila salva",
+  "autoCreateCounterpartTransaction": "Criar Transação Contraparte Automaticamente",
+  "autoCreateCounterpartTransactionDescription": "Cria uma transação quando o nome corresponde ao nome de uma conta"
 }

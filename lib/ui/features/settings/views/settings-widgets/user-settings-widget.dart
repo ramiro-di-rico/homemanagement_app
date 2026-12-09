@@ -57,10 +57,8 @@ class _UserSettingsWidgetState extends State<UserSettingsWidget> with NotifierMi
   Widget build(BuildContext context) {
     var l10n = AppLocalizations.of(context)!;
 
-    return SizedBox(
-      height: 320,
-      child: Card(
-        child: Column(
+    return Card(
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
@@ -161,9 +159,34 @@ class _UserSettingsWidgetState extends State<UserSettingsWidget> with NotifierMi
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.autoCreateCounterpartTransaction),
+                        Text(
+                          l10n.autoCreateCounterpartTransactionDescription,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  !_settingsLoaded
+                      ? const CircularProgressIndicator()
+                      : Switch(
+                          value: userSettings.autoCreateCounterpartTransaction,
+                          onChanged: onAutoCreateCounterpartTransactionChanged,
+                        ),
+                ],
+              ),
+            ),
           ],
         ),
-      ),
     );
   }
 
@@ -203,6 +226,13 @@ class _UserSettingsWidgetState extends State<UserSettingsWidget> with NotifierMi
         ? BackupFrequency.monthly
         : BackupFrequency.weekly;
     _userSettingsService.updateBackupFrequency(userSettings);
+  }
+
+  void onAutoCreateCounterpartTransactionChanged(bool value) {
+    setState(() {
+      userSettings.autoCreateCounterpartTransaction = value;
+    });
+    _userSettingsService.update(userSettings);
   }
 
   String _getThemeModeString(AppLocalizations l10n) {
